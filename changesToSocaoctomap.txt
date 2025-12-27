@@ -1,0 +1,106 @@
+***************************************************************
+These are the changes necessary to the soca_octomap distribution
+in order to get it to work with the CMU CER Lab drone distribution using
+the depth camera mounted on the drone as a UVC source
+dml Dec 2025
+https://github.com/titoirfan/soca_octomap
+https://github.com/Zhefan-Xu/uav_simulator
+
+1. World file. 
+Add to RotorS' Octomap Builder plugin to your world file at the top,
+rather after the <world name='default'> tag:
+
+<plugin name='gazebo_octomap' filename='libBuildOctomapPlugin.so'/>
+
+This allows you to generate an octomap of your world. remember not to have
+the robot in the world when you do this. To get the map you do:
+
+rosservice call /world/build_octomap '{bounding_box_origin: {x: 0.0, y: 0, z: 0.5}, bounding_box_lengths: {x: 5.0, y: 5.0, z: 2.05}, leaf_size: 0.05, filename: $(PATH_TO_CATKIN_WS)/src/soca_octomap/soca_octomap/example/octomaps/ref_octomap.bt, fill_closed_spaces: false}'
+
+I saved this as a script getWorldoctomap.csh
+
+I made three world models with this plugin in in all three. One has a single tomato plant, one has a single row of tomoato plants anmd one has several rows. 
+
+2. URDF
+The robot file needs to be modified. Soca_octomap uses a velodyne 3D laser and asks you to add a 3D laser and P3D gazebo plugin (that generates the position of the robot on a topc for you) link to your robot. 
+
+To use this with the CER quadcopter model we need to use the same link/joint organization as the ewxample in soca_octomao. That means:
+a. add base_footprint as the first link in the robot
+
+<link name="base_footprint" /> 
+
+b. add a base join to link this footprint to the base_link
+
+   <joint name="base_joint" type="fixed" >
+   <origin xyz="0 0 0" rpy="0 0 0" />
+   <parent link="base_footprint" />
+   <child link="base_link" />
+   </joint>
+   
+c. make a new joint for the camera under the base_link
+
+  <joint name="camera_depth_joint" type="fixed" >
+   <origin xyz="0 0 0" rpy="-1.57 0 -1.57" />
+   <parent link="base_link" />
+   <child link="camera_depth_frame" />
+   </joint>
+   
+   and also a new camera depth fram as a link. You need this so that camera has the right orientation on the robot. The pointcloud otherwise will be rotated up above the robot. The correct rotation is rpy="-1.57 0 -1.57"
+   
+   <link name="camera_depth_frame" /> 
+
+d. If you have not already added a depth camera to the CER drone, then you need to add:
+
+<gazebo reference="base_link">
+      <sensor name="camera" type="depth">
+          <update_rate>30</update_rate>
+          <camera>
+            <horizontal_fov>1.047198</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.1</near>
+              <far>100.0</far>
+            </clip>
+          </camera>
+          <pose> 0.09 0.0 0.095 0 0 0 </pose>
+          <plugin name="camera_plugin" filename="libgazebo_ros_openni_kinect.so">
+            <baseline>0.2</baseline>
+            <alwaysOn>true</alwaysOn>
+            <updateRate>0.0</updateRate>
+            <cameraName>camera_ir</cameraName>
+            <imageTopicName>/camera/color/image_raw</imageTopicName>
+            <cameraInfoTopicName>/camera/color/camera_info</cameraInfoTopicName>
+            <depthImageTopicName>/camera/depth/image_raw</depthImageTopicName>
+            <depthImageInfoTopicName>/camera/depth/camera_info</depthImageInfoTopicName>
+            <pointCloudTopicName>/camera/depth/points</pointCloudTopicName>
+            <frameName>/camera_depth_frame</frameName>
+            <pointCloudCutoff>0.45</pointCloudCutoff>
+            <pointCloudCutoffMax>100</pointCloudCutoffMax>
+            <distortionK1>0</distortionK1>
+            <distortionK2>0</distortionK2>
+            <distortionK3>0</distortionK3>
+            <distortionT1>0</distortionT1>
+            <distortionT2>0</distortionT2>
+            <CxPrime>0</CxPrime>
+            <Cx>0</Cx>
+            <Cy>0</Cy>
+            <focalLength>0</focalLength>
+            <hackBaseline>0</hackBaseline>
+          </plugin>
+    </sensor>
+  </gazebo>
+
+3. Soca_ocotmap uses the message_to_tf from the 6D hector localization package to make the odometry information available to tf, so that the robot to map transformation can be done. You need to edit this so that it gets the odometry information not from the P3D plugin but from the quadcopter odomtery topic
+
+<param name="topic" value="/CERLAB/quadcopter/odom" />
+
+You can leave the base_footprint and map_3d frames as is, since you have modified the URDF to have a base_footprint, and map_3d will show up in RViz, and you can use it there to see world frame data.
+
+4. The example.launch file needs to be modified to launch your world and your robot. The socadrone.launch file has the following items:
+a. Launches the modified quadcopter and a bunch of related tools for its topics. Th equandcopter is created so that it faces the one tomato plant. 
+The robot_state_publisher is also launched. This publishes all the robot URDF joints into the ROS TF tree. 
+

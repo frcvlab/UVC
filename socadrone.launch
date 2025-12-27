@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <!-- Robot spawn coordinates -->
+  <arg name="x_pos" default="0.0"/>
+  <arg name="y_pos" default="0.0"/>
+  <arg name="z_pos" default="0.0"/>
+  
+  
+  <!-- send robot urdf to param server -->
+  <param name="robot_description" command="cat '$(find uav_simulator)/urdf/quadcopter.urdf'" />
+  
+    
+  <node pkg="topic_tools" type="throttle" name="gt_pose_throttle" args="messages /CERLAB/quadcopter/pose_raw 30 /CERLAB/quadcopter/pose"/>
+  <node pkg="topic_tools" type="throttle" name="gt_vel_throttle" args="messages /CERLAB/quadcopter/vel_raw 30 /CERLAB/quadcopter/vel"/>
+  <node pkg="topic_tools" type="throttle" name="gt_acc_throttle" args="messages /CERLAB/quadcopter/acc_raw 30 /CERLAB/quadcopter/acc"/>
+  <node pkg="topic_tools" type="throttle" name="gt_odom_throttle" args="messages /CERLAB/quadcopter/odom_raw 30 /CERLAB/quadcopter/odom"/>
+
+  <node name="spawn_uav" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model quadcopter -x -0.0 -y 0.0 -z 0.1 -Y 1.57 " />
+  
+
+  <!-- Spawn world -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(env HOME)/ROS/CEBdrone/OneTomato.world"/>
+    <arg name="paused" default="false"/>
+    <arg name="use_sim_time" default="true"/>
+    <arg name="gui" default="true"/>
+    <arg name="headless" default="false"/>
+    <arg name="debug" default="false"/>
+    <arg name="verbose" default="true"/>
+  </include>
+  
+  <!-- Example robot model path 
+  <param name="robot_description" command="$(find xacro)/xacro -inorder $(find soca_octomap)/example/urdf/example.urdf.xacro" />
+  -->
+  <!-- Spawn example robot model 
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_urdf" args="-urdf -model example -x $(arg x_pos) -y $(arg y_pos) -z $(arg z_pos) -param robot_description" />
+  -->
+
+  <!-- Joint & link transformations -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher"/>
+
+  <!-- Pose ground truth tf transformations -->
+   <include file="$(find soca_octomap)/launch/velodyne_tf.launch" /> 
+</launch>
