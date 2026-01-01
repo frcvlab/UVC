@@ -3,7 +3,7 @@
 	<arg name="map_path" default="$(env PWD)/ref_octomap_1T.bt"/>
 	<node pkg="soca_octomap" type="octomap_dose_server_node" name="octomap_dose_server" output="screen"
 	args="$(arg map_path)">
-		<param name="frequency" value="10" />
+		<param name="frequency" value="1" />
 
 		<param name="resolution" value="0.05" />
 		
@@ -19,15 +19,16 @@
 		<remap from="cloud_in" to="/camera/depth/points" />
 		<param name="latch" value="false" />
 		<param name="filter_ground" value="false" />
-		<param name="filter_speckles" value="true" />
+		<param name="filter_speckles" value="false" />
 
 		<!-- RViz -->
 		<param name="height_map" value="false" />
 		<param name="colored_map" value="true" />
 
 		<!-- UV disinfection params -->
-		<param name="uv_power" value="480.0" />
-		<param name="uv_timestep" value="0.1" />
-		<param name="uv_dose_threshold" value="100.0" />
+		<param name="uv_power" value="0.5" /> <!-- J/m^2 -->
+		<param name="uv_timestep" value="1" />
+		<param name="uv_dose_threshold" value="200.0" />
+		<param name="uv_overdose_threshold" value="500.0" />
 	</node>
 </launch>

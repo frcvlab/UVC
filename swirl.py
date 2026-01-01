@@ -20,7 +20,7 @@ import DroneGazebo as gz
 
 
 charge=(-0.27,-10.0,0.5)
-top=(0,0,2)
+top=(0,0,1.8)
 #
 #
 homing.takeoff()
@@ -28,6 +28,8 @@ time.sleep(5)
 print("Drone swirl experiment")
 
 gz.poseModelState(top[0],top[1],top[2],1.6)
+print("At top, enter anything to continue..")
+ch = input()
 print("At top, starting down")
 
 r = 1.0

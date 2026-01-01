@@ -104,3 +104,13 @@ You can leave the base_footprint and map_3d frames as is, since you have modifie
 a. Launches the modified quadcopter and a bunch of related tools for its topics. Th equandcopter is created so that it faces the one tomato plant. 
 The robot_state_publisher is also launched. This publishes all the robot URDF joints into the ROS TF tree. 
 
+----------------
+More incremental improvements
+
+4. The rotorS get octomap BB should be set to z=0.0 origin and you need to change the range so that it covers enough.
+
+5. The quadcopter URDF needed to have a z=0.1 translation in the camera depth frame or else the depth octels would be lower than the rotorS octols. 
+
+6. P=200 and delta_t=1 more correct for LED UVC and for the time between samples.
+It seems that frequency and delta_t are defined separately. 
+

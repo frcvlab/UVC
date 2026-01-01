@@ -1,1 +1,1 @@
-rosservice call /world/build_octomap '{bounding_box_origin: {x: 0.0, y: 0, z: 0.5}, bounding_box_lengths: {x: 5.0, y: 5.0, z: 2.05}, leaf_size: 0.05, filename: '$(pwd)'/ref_octomap.bt, fill_closed_spaces: false}'
+rosservice call /world/build_octomap '{bounding_box_origin: {x: 0.0, y: 0, z: 0.0}, bounding_box_lengths: {x: 5.0, y: 5.0, z: 4.0}, leaf_size: 0.05, filename: '$(pwd)'/ref_octomap.bt, fill_closed_spaces: false}'
