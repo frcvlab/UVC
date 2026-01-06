@@ -21,8 +21,10 @@ namespace octomap_server {
 OctomapDoseServer::OctomapDoseServer(const ros::NodeHandle private_nh_, const ros::NodeHandle &nh_): 
   m_nh(nh_),
   m_nh_private(private_nh_),
-  m_pointCloudSub(NULL),
-  m_tfPointCloudSub(NULL),
+  m_pointCloudSub1(NULL),
+  m_tfPointCloudSub1(NULL),
+  m_pointCloudSub2(NULL),
+  m_tfPointCloudSub2(NULL),
   m_reconfigureServer(m_config_mutex, private_nh_),
   m_octree(NULL),
   m_maxRange(-1.0),
@@ -160,9 +162,16 @@ OctomapDoseServer::OctomapDoseServer(const ros::NodeHandle private_nh_, const ro
   m_mapPub = m_nh.advertise<nav_msgs::OccupancyGrid>("projected_map", 5, m_latchedTopics);
   m_fmarkerPub = m_nh.advertise<visualization_msgs::MarkerArray>("free_cells_vis_array", 1, m_latchedTopics);
 
-  m_pointCloudSub = new message_filters::Subscriber<sensor_msgs::PointCloud2>(m_nh, "cloud_in", 5);
-  m_tfPointCloudSub = new tf::MessageFilter<sensor_msgs::PointCloud2>(*m_pointCloudSub, m_tfListener, m_worldFrameId, 5);
-  m_tfPointCloudSub->registerCallback(boost::bind(&OctomapDoseServer::insertCloudCallback, this, _1));
+  // modified dml 1/26 to support two cloud inputs
+  m_pointCloudSub1 = new message_filters::Subscriber<sensor_msgs::PointCloud2>(m_nh, "cloud_in1", 5);
+  m_pointCloudSub2 = new message_filters::Subscriber<sensor_msgs::PointCloud2>(m_nh, "cloud_in2", 5);
+  
+  m_tfPointCloudSub1 = new tf::MessageFilter<sensor_msgs::PointCloud2>(*m_pointCloudSub1, m_tfListener1, m_worldFrameId, 5);
+  m_tfPointCloudSub2 = new tf::MessageFilter<sensor_msgs::PointCloud2>(*m_pointCloudSub2, m_tfListener2, m_worldFrameId, 5);
+
+  
+  m_tfPointCloudSub1->registerCallback(boost::bind(&OctomapDoseServer::insertCloudCallback1, this, _1));
+  m_tfPointCloudSub2->registerCallback(boost::bind(&OctomapDoseServer::insertCloudCallback2, this, _1));
 
   m_octomapBinaryService = m_nh.advertiseService("octomap_binary", &OctomapDoseServer::octomapBinarySrv, this);
   m_octomapFullService = m_nh.advertiseService("octomap_full", &OctomapDoseServer::octomapFullSrv, this);
@@ -175,14 +184,22 @@ OctomapDoseServer::OctomapDoseServer(const ros::NodeHandle private_nh_, const ro
 }
 
 OctomapDoseServer::~OctomapDoseServer() {
-  if (m_tfPointCloudSub) {
-    delete m_tfPointCloudSub;
-    m_tfPointCloudSub = NULL;
+  if (m_tfPointCloudSub1) {
+    delete m_tfPointCloudSub1;
+    m_tfPointCloudSub1 = NULL;
+    }
+  if (m_tfPointCloudSub2) {
+    delete m_tfPointCloudSub2;
+    m_tfPointCloudSub2 = NULL;
   }
 
-  if (m_pointCloudSub) {
-    delete m_pointCloudSub;
-    m_pointCloudSub = NULL;
+  if (m_pointCloudSub1) {
+    delete m_pointCloudSub1;
+    m_pointCloudSub1 = NULL;
+  }
+  if (m_pointCloudSub2) {
+    delete m_pointCloudSub2;
+    m_pointCloudSub2 = NULL;
   }
 
   if (m_octree) {
@@ -244,7 +261,16 @@ bool OctomapDoseServer::openFile(const std::string &filename) {
   return true;
 }
 
-void OctomapDoseServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr &cloud) {
+
+void OctomapDoseServer::insertCloudCallback1(const sensor_msgs::PointCloud2::ConstPtr &cloud) {
+ return insertCloudCallback(cloud,1);
+ }
+ 
+void OctomapDoseServer::insertCloudCallback2(const sensor_msgs::PointCloud2::ConstPtr &cloud) {
+ return insertCloudCallback(cloud,2);
+ } 
+
+void OctomapDoseServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr &cloud, int robotNumber) {
   ros::WallTime startTime = ros::WallTime::now();
   // ROS_INFO("Cloud data received\n");
 
@@ -254,7 +280,11 @@ void OctomapDoseServer::insertCloudCallback(const sensor_msgs::PointCloud2::Cons
 
   tf::StampedTransform sensorToWorldTf;
   try {
-    m_tfListener.lookupTransform(m_worldFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToWorldTf);
+    if (robotNumber==1)
+      m_tfListener1.lookupTransform(m_worldFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToWorldTf);
+    else if (robotNumber==2)
+      m_tfListener2.lookupTransform(m_worldFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToWorldTf);
+    else std::cout<<"Bad robot number in InsertCloud\n";
   }
   catch (tf::TransformException &ex) {
     ROS_ERROR_STREAM("Transform error of sensor data: " << ex.what() << ", quitting callback");
@@ -281,9 +311,16 @@ void OctomapDoseServer::insertCloudCallback(const sensor_msgs::PointCloud2::Cons
   if (m_filterGroundPlane) {
     tf::StampedTransform sensorToBaseTf, baseToWorldTf;
     try {
-      m_tfListener.waitForTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, ros::Duration(0.2));
-      m_tfListener.lookupTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToBaseTf);
-      m_tfListener.lookupTransform(m_worldFrameId, m_baseFrameId, cloud->header.stamp, baseToWorldTf);
+      if (robotNumber==1){
+       m_tfListener1.waitForTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, ros::Duration(0.2));
+       m_tfListener1.lookupTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToBaseTf);
+       m_tfListener1.lookupTransform(m_worldFrameId, m_baseFrameId, cloud->header.stamp, baseToWorldTf);
+      }
+      else if (robotNumber==2){
+       m_tfListener2.waitForTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, ros::Duration(0.2));
+       m_tfListener2.lookupTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, sensorToBaseTf);
+       m_tfListener2.lookupTransform(m_worldFrameId, m_baseFrameId, cloud->header.stamp, baseToWorldTf);
+      }     
     }
     catch (tf::TransformException &ex) {
       ROS_ERROR_STREAM("Transform error for ground plane filter: " << ex.what() << ", quitting callback.\n"

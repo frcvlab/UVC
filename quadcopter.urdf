@@ -1,5 +1,6 @@
 <?xml version="1.0" ?>
-<robot name="quadcopter">
+<robot  name="quadcopter">
+
 
    <link name="base_footprint" /> 
 
@@ -8,6 +9,7 @@
    <parent link="base_footprint" />
    <child link="base_link" />
    </joint>
+ 
  
  
   <link name="base_link">
@@ -102,12 +104,12 @@
             <alwaysOn>true</alwaysOn>
             <updateRate>0.0</updateRate>
             <cameraName>camera_ir</cameraName>
-            <imageTopicName>/camera/color/image_raw</imageTopicName>
-            <cameraInfoTopicName>/camera/color/camera_info</cameraInfoTopicName>
-            <depthImageTopicName>/camera/depth/image_raw</depthImageTopicName>
-            <depthImageInfoTopicName>/camera/depth/camera_info</depthImageInfoTopicName>
-            <pointCloudTopicName>/camera/depth/points</pointCloudTopicName>
-            <frameName>/camera_depth_frame</frameName>
+            <imageTopicName>camera/color/image_raw</imageTopicName>
+            <cameraInfoTopicName>camera/color/camera_info</cameraInfoTopicName>
+            <depthImageTopicName>camera/depth/image_raw</depthImageTopicName>
+            <depthImageInfoTopicName>camera/depth/camera_info</depthImageInfoTopicName>
+            <pointCloudTopicName>camera/depth/points</pointCloudTopicName>
+            <frameName>camera_depth_frame</frameName>
             <pointCloudCutoff>0.45</pointCloudCutoff>
             <pointCloudCutoffMax>100</pointCloudCutoffMax>
             <distortionK1>0</distortionK1>
@@ -122,6 +124,20 @@
             <hackBaseline>0</hackBaseline>
           </plugin>
     </sensor>
+  </gazebo>
+  
+    <!-- Pose ground truth publisher -->
+  <gazebo>
+    <plugin name="p3d_base_controller" filename="libgazebo_ros_p3d.so">
+      <alwaysOn>true</alwaysOn>
+      <updateRate>100.0</updateRate>
+      <bodyName>base_footprint</bodyName>
+      <topicName>base_pose_gt</topicName>
+      <gaussianNoise>0.0</gaussianNoise>
+      <frameName>world</frameName>
+      <xyzOffsets>0 0 0</xyzOffsets>
+      <rpyOffsets>0 0 0</rpyOffsets>
+    </plugin>
   </gazebo>
 
 </robot>

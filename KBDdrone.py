@@ -3,7 +3,9 @@
 # 
 # Further test the drone homing algorithm
 #
-
+# Test the control of multiple drones, using command line argument
+#
+import sys # command line arguments
 import rospy
 import math
 from collections import deque
@@ -64,25 +66,36 @@ def callbackOdom(msg):
 # M A I N 
 #
 
-rospy.loginfo("CEB Drone Test Starting")
+AllDrones = [1,2] # only these drones allowed
+
+if len(sys.argv)<2:
+    modelname = "/UAV1" # UAV is the generic model name 
+else:
+    number = int(sys.argv[1])
+    if not number in AllDrones:
+        print("No such drone number ",number)
+        print("Usage: python3 KBDdrone.py <drone number>")
+        exit()
+    modelname = "/UAV"+str(number)
+
+print("\nCEB Drone Test Starting for model ",modelname)
 #rospy.on_shutdown(callbackShutdown)
 
-rospy.init_node("CEBDronetest",anonymous=False)
+rospy.init_node("CEBDronetest"+str(number),anonymous=False)
 
-takeoff_pub = rospy.Publisher("/CERLAB/quadcopter/takeoff",Empty,queue_size=1)
-land_pub =  rospy.Publisher("/CERLAB/quadcopter/land",Empty,queue_size=1)
-cmd_pub = rospy.Publisher("/CERLAB/quadcopter/cmd_vel", TwistStamped, queue_size=1)
+takeoff_pub = rospy.Publisher(modelname+"/CERLAB/quadcopter/takeoff",Empty,queue_size=1)
+land_pub    = rospy.Publisher(modelname+"/CERLAB/quadcopter/land",Empty,queue_size=1)
+cmd_pub     = rospy.Publisher(modelname+"/CERLAB/quadcopter/cmd_vel", TwistStamped, queue_size=1)
+odom_sub    = rospy.Subscriber(modelname+"/CERLAB/quadcopter/odom",Odometry,callbackOdom)
 
-odom_sub = rospy.Subscriber("/CERLAB/quadcopter/odom",Odometry,callbackOdom)
-cv2.namedWindow("UAV Camera",cv2.WINDOW_AUTOSIZE)
-image_sub = rospy.Subscriber("/camera/color/image_raw",Image,callbackCamera)
-print("Image sub:",image_sub)
-cv2.namedWindow("UAV Depth",cv2.WINDOW_AUTOSIZE)
-depth_sub = rospy.Subscriber("/camera/depth/image_raw",Image,callbackDepth)
-print("Depth sub:",depth_sub)
+cv2.namedWindow(modelname+" Camera",cv2.WINDOW_AUTOSIZE)
+image_sub = rospy.Subscriber(modelname+"/camera_ir/camera/color/image_raw",Image,callbackCamera)
+#print("Image sub:",image_sub)
+cv2.namedWindow(modelname+" Depth",cv2.WINDOW_AUTOSIZE)
+depth_sub = rospy.Subscriber(modelname+"/camera_ir/camera/depth/image_raw",Image,callbackDepth)
+#print("Depth sub:",depth_sub)
 
 bot = malv.ALVbot("Dummy")
-
 print("KBD: Topics, ALVbot set")
 
 #preload home
@@ -94,7 +107,7 @@ bot.setHome(home,depth,threshold=35,method=0)
 
 print("KBD: home info set")
 
-key = input("Enter T L  -  Up Dn  - Ifor Jbck   Hlft Krgt    Pcamera Save Go Quit: ")
+key = input(modelname+": Enter T L  -  Up Dn  - Ifor Jbck   Hlft Krgt    Pcamera Save Go Quit: ")
 while key != "Q":
   #
   print("P=",round(gX,2),round(gY,2),round(gZ,2))
@@ -180,31 +193,31 @@ while key != "Q":
       #end while
     rospy.loginfo("Done.")
   elif key=="P":
-      cv2.imshow("UAV Camera", cv2.resize(cameraImage,(320,240)))
+      cv2.imshow(modelname+" Camera", cv2.resize(cameraImage,(320,240)))
       im=cv2.normalize(depthImage,None,alpha=0,beta=1,norm_type=cv2.NORM_MINMAX)
       #im8 = (im*255).astype(np.uint8)
-      cv2.imshow("UAV Depth", cv2.resize( im, (320,240)) )
+      cv2.imshow(modelname+" Depth", cv2.resize( im, (320,240)) )
       cv2.waitKey(10)
   elif key=="T":
     takeoff_pub.publish(Empty())
-    rospy.loginfo("taking off")
+    rospy.loginfo(modelname+" taking off")
   elif key=="L":
     land_pub.publish(Empty())
-    rospy.loginfo("landing")
+    rospy.loginfo(modelname+" landing")
   elif key=="U":
     msg=TwistStamped()
     msg.header.frame_id="base_link"
     msg.header.stamp = rospy.Time.now()
     msg.twist.linear.z = 0.8
     cmd_pub.publish(msg)
-    rospy.loginfo("Rising")
+    rospy.loginfo(modelname+" Rising")
   elif key=="D":
     msg=TwistStamped()
     msg.header.frame_id="base_link"
     msg.header.stamp = rospy.Time.now()
     msg.twist.linear.z = -0.8
     cmd_pub.publish(msg)
-    rospy.loginfo("Falling")
+    rospy.loginfo(modelname+" Falling")
   elif key=="S":
     print("RGB:  ",cameraImage.size,cameraImage.shape,cameraImage.dtype)
     print("Depth:",depthImage.size,depthImage.shape,depthImage.dtype)
@@ -254,6 +267,6 @@ while key != "Q":
   msg.twist.angular.y = 0.0
   msg.twist.angular.z = 0.0
   cmd_pub.publish(msg)
-  key = input("Enter T L  -  Up Dn  - Ifor Jbck   Hlft Krgt    Pcamera Save Go Quit: ")
+  key = input(modelname+": Enter T L  -  Up Dn  - Ifor Jbck   Hlft Krgt    Pcamera Save Go Quit: ")
   # End of While 
 rospy.loginfo("Exiting")

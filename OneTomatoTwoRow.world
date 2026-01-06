@@ -1,5 +1,5 @@
 <sdf version='1.7'>
-  <world name='default'>
+  <world name='tomato'>
     <plugin name='gazebo_octomap' filename='libBuildOctomapPlugin.so'/>
     <light name='sun' type='directional'>
       <cast_shadows>1</cast_shadows>
@@ -78,6 +78,28 @@
       <ambient>0.4 0.4 0.4 1</ambient>
       <background>0.7 0.7 0.7 1</background>
       <shadows>1</shadows>
+         <sky>
+      <elements>
+        <sky_dome>
+          <curv>10</curv>
+          <tiling>8</tiling>
+          <distance>4000</distance>
+          <orientation>
+            <x>0</x>
+            <y>0</y>
+            <z>0</z>
+          </orientation>
+        </sky_dome>
+        <light type="ambient">
+          <color>0.2 0.2 0.2 1</color>
+        </light>
+      </elements>
+      <!-- Optional: Add <texture> for cloud images -->
+      <!-- <texture>
+        <ambient>path/to/your/cloud_texture.png</ambient>
+        <diffuse>path/to/your/cloud_texture.png</diffuse
+      </texture> -->
+    </sky>
     </scene>
     <wind/>
     <spherical_coordinates>
@@ -1669,7 +1691,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -1833,10 +1855,20 @@
       <pose>0.828985 0.810909 0 0 -0 0</pose>
     </model>
     <state world_name='default'>
-      <sim_time>885 347000000</sim_time>
-      <real_time>890 701731412</real_time>
-      <wall_time>1765981255 409839809</wall_time>
-      <iterations>885347</iterations>
+      <sim_time>1180 147000000</sim_time>
+      <real_time>88 698975763</real_time>
+      <wall_time>1767302784 90502397</wall_time>
+      <iterations>88144</iterations>
+      <model name='ChargingPad'>
+        <pose>1.55466 0.079931 0.040129 0 -2.7e-05 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link_0'>
+          <pose>1.55466 0.079931 0.040129 0 -2.7e-05 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
       <model name='grass_plane'>
         <pose>-0.668916 -0.078089 0.01 0 -0 0</pose>
         <scale>1 1 1</scale>
@@ -1847,11 +1879,61 @@
           <wrench>0 0 0 0 -0 0</wrench>
         </link>
       </model>
+      <model name='grey_wall'>
+        <pose>-1.743 27.2102 0 0 -0 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link'>
+          <pose>-1.743 27.2102 1.4 0 -0 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
+      <model name='grey_wall_0'>
+        <pose>5.71176 27.1234 0 0 -0 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link'>
+          <pose>5.71176 27.1234 1.4 0 -0 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
+      <model name='grey_wall_1'>
+        <pose>13.1466 27.1175 0 0 -0 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link'>
+          <pose>13.1466 27.1175 1.4 0 -0 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
+      <model name='grey_wall_2'>
+        <pose>20.6588 27.2104 0 0 -0 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link'>
+          <pose>20.6588 27.2104 1.4 0 -0 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
       <model name='ground_plane'>
         <pose>0 0 0 0 -0 0</pose>
         <scale>1 1 1</scale>
         <link name='link'>
           <pose>0 0 0 0 -0 0</pose>
+          <velocity>0 0 0 0 -0 0</velocity>
+          <acceleration>0 0 0 0 -0 0</acceleration>
+          <wrench>0 0 0 0 -0 0</wrench>
+        </link>
+      </model>
+      <model name='oak_tree'>
+        <pose>26.8536 28.4041 0 0 -0 0</pose>
+        <scale>1 1 1</scale>
+        <link name='link'>
+          <pose>26.8536 28.4041 0 0 -0 0</pose>
           <velocity>0 0 0 0 -0 0</velocity>
           <acceleration>0 0 0 0 -0 0</acceleration>
           <wrench>0 0 0 0 -0 0</wrench>
@@ -2007,7 +2089,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -2206,7 +2288,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -2405,7 +2487,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -2604,7 +2686,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -2803,7 +2885,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3002,7 +3084,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3201,7 +3283,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3400,7 +3482,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3599,7 +3681,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3798,7 +3880,7 @@
             <script>
               <uri>model://tomato_0/materials/scripts</uri>
               <uri>model://tomato_0/materials/textures</uri>
-              <name>tomato/brd1</name>
+              <name>tomato/brn1</name>
             </script>
           </material>
         </visual>
@@ -3963,10 +4045,356 @@
     </model>
     <gui fullscreen='0'>
       <camera name='user_camera'>
-        <pose>12.2656 -3.59319 4.73975 0 0.275643 2.35619</pose>
+        <pose>-4.61083 -6.1449 3.1293 0 0.247643 0.95219</pose>
         <view_controller>orbit</view_controller>
         <projection_type>perspective</projection_type>
       </camera>
     </gui>
+    <model name='ChargingPad'>
+      <link name='link_0'>
+        <inertial>
+          <mass>1</mass>
+          <inertia>
+            <ixx>0.0584514</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.0138618</iyy>
+            <iyz>0</iyz>
+            <izz>0.0721356</izz>
+          </inertia>
+          <pose>0 0 0 0 -0 0</pose>
+        </inertial>
+        <pose>0 0 0 0 -0 0</pose>
+        <gravity>1</gravity>
+        <self_collide>0</self_collide>
+        <kinematic>0</kinematic>
+        <enable_wind>0</enable_wind>
+        <visual name='visual'>
+          <pose>0 0 0 0 -0 0</pose>
+          <geometry>
+            <box>
+              <size>1 2.05851 0.080285</size>
+            </box>
+          </geometry>
+          <material>
+            <lighting>1</lighting>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Grey</name>
+            </script>
+            <shader type='pixel'>
+              <normal_map>__default__</normal_map>
+            </shader>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+            <specular>0 0 0 1</specular>
+            <emissive>0 0 0 1</emissive>
+          </material>
+          <transparency>0</transparency>
+          <cast_shadows>1</cast_shadows>
+        </visual>
+        <collision name='collision'>
+          <laser_retro>0</laser_retro>
+          <max_contacts>10</max_contacts>
+          <pose>0 0 0 0 -0 0</pose>
+          <geometry>
+            <box>
+              <size>1 2.05851 0.080285</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>10</mu>
+                <mu2>10</mu2>
+                <fdir1>0 0 0</fdir1>
+                <slip1>0</slip1>
+                <slip2>0</slip2>
+              </ode>
+              <torsional>
+                <coefficient>1</coefficient>
+                <patch_radius>0</patch_radius>
+                <surface_radius>0</surface_radius>
+                <use_patch_radius>1</use_patch_radius>
+                <ode>
+                  <slip>0</slip>
+                </ode>
+              </torsional>
+            </friction>
+            <bounce>
+              <restitution_coefficient>0</restitution_coefficient>
+              <threshold>1e+06</threshold>
+            </bounce>
+            <contact>
+              <collide_without_contact>0</collide_without_contact>
+              <collide_without_contact_bitmask>1</collide_without_contact_bitmask>
+              <collide_bitmask>1</collide_bitmask>
+              <ode>
+                <soft_cfm>0</soft_cfm>
+                <soft_erp>0.2</soft_erp>
+                <kp>1e+13</kp>
+                <kd>1</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0</min_depth>
+              </ode>
+              <bullet>
+                <split_impulse>1</split_impulse>
+                <split_impulse_penetration_threshold>-0.01</split_impulse_penetration_threshold>
+                <soft_cfm>0</soft_cfm>
+                <soft_erp>0.2</soft_erp>
+                <kp>1e+13</kp>
+                <kd>1</kd>
+              </bullet>
+            </contact>
+          </surface>
+        </collision>
+      </link>
+      <static>1</static>
+      <allow_auto_disable>1</allow_auto_disable>
+      <pose>1.55466 0.079931 0 0 -0 0</pose>
+    </model>
+    <model name='grey_wall'>
+      <static>1</static>
+      <link name='link'>
+        <pose>0 0 1.4 0 -0 0</pose>
+        <collision name='collision'>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <max_contacts>10</max_contacts>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+            <friction>
+              <torsional>
+                <ode/>
+              </torsional>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://grey_wall/materials/scripts</uri>
+              <uri>model://grey_wall/materials/textures</uri>
+              <name>vrc/grey_wall</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+      <pose>-1.743 27.2102 0 0 -0 0</pose>
+    </model>
+    <model name='grey_wall_0'>
+      <static>1</static>
+      <link name='link'>
+        <pose>0 0 1.4 0 -0 0</pose>
+        <collision name='collision'>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <max_contacts>10</max_contacts>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+            <friction>
+              <torsional>
+                <ode/>
+              </torsional>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://grey_wall/materials/scripts</uri>
+              <uri>model://grey_wall/materials/textures</uri>
+              <name>vrc/grey_wall</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+      <pose>5.71176 27.1234 0 0 -0 0</pose>
+    </model>
+    <model name='grey_wall_1'>
+      <static>1</static>
+      <link name='link'>
+        <pose>0 0 1.4 0 -0 0</pose>
+        <collision name='collision'>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <max_contacts>10</max_contacts>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+            <friction>
+              <torsional>
+                <ode/>
+              </torsional>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://grey_wall/materials/scripts</uri>
+              <uri>model://grey_wall/materials/textures</uri>
+              <name>vrc/grey_wall</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+      <pose>13.1466 27.1175 0 0 -0 0</pose>
+    </model>
+    <model name='grey_wall_2'>
+      <static>1</static>
+      <link name='link'>
+        <pose>0 0 1.4 0 -0 0</pose>
+        <collision name='collision'>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <max_contacts>10</max_contacts>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+            <friction>
+              <torsional>
+                <ode/>
+              </torsional>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <box>
+              <size>7.5 0.2 2.8</size>
+            </box>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://grey_wall/materials/scripts</uri>
+              <uri>model://grey_wall/materials/textures</uri>
+              <name>vrc/grey_wall</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+      <pose>20.6588 27.2104 0 0 -0 0</pose>
+    </model>
+    <model name='oak_tree'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <mesh>
+              <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+            </mesh>
+          </geometry>
+          <max_contacts>10</max_contacts>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <bounce/>
+            <friction>
+              <torsional>
+                <ode/>
+              </torsional>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='branch'>
+          <geometry>
+            <mesh>
+              <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Branch</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://oak_tree/materials/scripts/</uri>
+              <uri>model://oak_tree/materials/textures/</uri>
+              <name>OakTree/Branch</name>
+            </script>
+          </material>
+        </visual>
+        <visual name='bark'>
+          <geometry>
+            <mesh>
+              <uri>model://oak_tree/meshes/oak_tree.dae</uri>
+              <submesh>
+                <name>Bark</name>
+              </submesh>
+            </mesh>
+          </geometry>
+          <material>
+            <script>
+              <uri>model://oak_tree/materials/scripts/</uri>
+              <uri>model://oak_tree/materials/textures/</uri>
+              <name>OakTree/Bark</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+      <pose>26.8536 28.4041 0 0 -0 0</pose>
+    </model>
   </world>
 </sdf>

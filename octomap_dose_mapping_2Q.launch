@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+	<arg name="map_path" default="$(env PWD)/ref_octomap_1T2R.bt"/>
+	<node pkg="soca_octomap" type="octomap_dose_server_node" name="octomap_dose_server" output="screen"
+	args="$(arg map_path)">
+		<param name="frequency" value="1" />
+
+		<param name="resolution" value="0.05" />
+		
+		<!-- fixed map frame (set to 'map' if SLAM or localization running!) -->
+		<param name="frame_id" type="string" value="world" />
+		
+		<!-- maximum range to integrate (speedup!) -->
+		<param name="sensor_model/max_range" value="2.5" />
+		<param name="sensor_model/hit" value="0.51" />
+		<param name="sensor_model/miss" value="0.49" />
+		
+		<!-- data source to integrate (PointCloud2) -->
+		<remap from="cloud_in1" to="/UAV1/camera_ir/camera/depth/points" />
+		<remap from="cloud_in2" to="/UAV2/camera_ir/camera/depth/points" />
+		<param name="latch" value="false" />
+		<param name="filter_ground" value="false" />
+		<param name="filter_speckles" value="false" />
+
+		<!-- RViz -->
+		<param name="height_map" value="false" />
+		<param name="colored_map" value="true" />
+
+		<!-- UV disinfection params -->
+		<param name="uv_power" value="10" /> <!-- J/m^2 -->
+		<param name="uv_timestep" value="1" />
+		<param name="uv_dose_threshold" value="200.0" />
+		<param name="uv_overdose_threshold" value="500.0" />
+	</node>
+</launch>
