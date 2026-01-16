@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
   
+    <!-- Enable topic statistics -->
+  <param name="/enable_statistics" value="true" />
+  
+  <!-- Optional: Set specific window parameters if the defaults are not suitable -->
+  <param name="/statistics_window_max_elements" value="100" />
+  <param name="/statistics_window_min_elements" value="10" />
+  <param name="/statistics_window_max_size" value="64.0" /> <!-- in seconds -->
+  <param name="/statistics_window_min_size" value="4.0" /> <!-- in seconds -->
+
 <group ns="UAV1">
   <!-- send robot urdf to param server -->
   <param name="tf_prefix" value="UAV1_tf" />

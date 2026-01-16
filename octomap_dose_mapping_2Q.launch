@@ -27,7 +27,7 @@
 		<param name="colored_map" value="true" />
 
 		<!-- UV disinfection params -->
-		<param name="uv_power" value="10" /> <!-- J/m^2 -->
+		<param name="uv_power" value="9" /> <!-- J/m^2  if d/n, mult P by n^2; 1 J/m^2 at 1m is 9 J/m^2 at 0.3m-->
 		<param name="uv_timestep" value="1" />
 		<param name="uv_dose_threshold" value="200.0" />
 		<param name="uv_overdose_threshold" value="500.0" />

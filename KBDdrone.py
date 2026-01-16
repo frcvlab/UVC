@@ -67,7 +67,7 @@ def callbackOdom(msg):
 #
 
 AllDrones = [1,2] # only these drones allowed
-
+number=1
 if len(sys.argv)<2:
     modelname = "/UAV1" # UAV is the generic model name 
 else:

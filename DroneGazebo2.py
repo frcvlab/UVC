@@ -28,7 +28,8 @@ _set_model_state = rospy.ServiceProxy('/gazebo/set_model_state', SetModelState)
 AllDrones=[1,2]
 get_model_state1 = _get_model_state('UAV1', referenceFrame) # UAV is the model name root
 get_model_state2 = _get_model_state('UAV2', referenceFrame)
-get_model_state = get_model_state1 # default ius drone 1
+get_model_state = get_model_state1 # default is drone 1
+modelnumber = 1
 #
 #
 model_state = ModelState() 
@@ -40,7 +41,9 @@ def setModelNumber(number):
         if not number in AllDrones:
             print("No such drone number ",number," only use :",AllDrones)
             return False
-        global get_model_state1,get_model_state2
+        global get_model_state1,get_model_state2, modelnumber
+        modelnumber=number
+        #print("DroneGazebo: model number is ",modelnumber)
         if number==1:
             get_model_state = get_model_state1
         else:
@@ -48,16 +51,20 @@ def setModelNumber(number):
         return True
 
 def loadModelState():
+        global model_state
         model_state = ModelState()
         rospy.wait_for_service('/gazebo/get_model_state')
         model_state.pose = get_model_state.pose
         model_state.twist = get_model_state.twist
         model_state.reference_frame = referenceFrame
-        model_state.model_name = 'UAV'+str(number)
+        model_state.model_name = 'UAV'+str(modelnumber)
         orient = model_state.pose.orientation
         quat = [axis for axis in [orient.x, orient.y, orient.z, orient.w]]
         (roll,pitch,yaw)=euler_from_quaternion(quat)
-        print("loadModelState : ",model_state.model_name,model_state.pose.position.x,model_state.pose.position.y)
+        #print(model_state.model_name+" loadModelState :",
+        #	model_state.model_name,
+        #	model_state.pose.position.x,
+        #	model_state.pose.position.y)
         return yaw
 
 
@@ -67,7 +74,10 @@ def storeModelState():
         global model_state
         rospy.wait_for_service('/gazebo/set_model_state')
         _set_model_state(model_state)
-        #print("storeModelState: ",model_state.pose.position.x,model_state.pose.position.y)
+        #print(model_state.model_name+" storeModelState: ",
+        #	model_state.model_name,
+        #	model_state.pose.position.x,
+        #	model_state.pose.position.y)
         return
 
 def spinModelState(angle): # angle in radians
@@ -89,14 +99,14 @@ def spinModelState(angle): # angle in radians
         model_state.pose.orientation.w = quat[3]
         storeModelState() # tell gazebo to do this
         rospy.sleep(1)
-        print("spinModelState: ",loadModelState()*(180.0/math.pi))
+        #print("spinModelState: ",loadModelState()*(180.0/math.pi))
         return
 
 
         
 def poseModelState(x,y,z,angle): # angle in radians
         global model_state
-        print("poseModelState: ",x,y,z,angle)
+        #print("poseModelState: ",x,y,z,angle)
         loadModelState() # update the self.model_state variable
         #change the angle
         pos = model_state.pose.position

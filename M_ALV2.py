@@ -309,10 +309,12 @@ class ALVbot():
             self.depthImage = None # Image()
             self.imageTopic = modelName+'/camera/color/image_raw'
             self.depthTopic = modelName+'/camera/depth/image_raw'
-            self.depth_sub = rospy.Subscriber(self.depthTopic, Image, self.callback_depth)
+            if modelName !="Dummy":
+                self.depth_sub = rospy.Subscriber(self.depthTopic, Image, self.callback_depth)
             self.default_tilt=0.0
         print("MALV: image topic:",self.imageTopic,self.depthTopic) # for diagnostics
-        self.image_sub = rospy.Subscriber(self.imageTopic,Image,self.callback_Image)
+        if modelName !="Dummy":
+            self.image_sub = rospy.Subscriber(self.imageTopic,Image,self.callback_Image)
         if modelName[0]=="T": # real or simulated turtlebot
             self.depthImage = None # flag that there is no depth info for these robots
         # set up velocity publishing

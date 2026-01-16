@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  
+    <!-- Enable topic statistics -->
+  <param name="/enable_statistics" value="true" />
+  
+  <!-- Optional: Set specific window parameters if the defaults are not suitable -->
+  <param name="/statistics_window_max_elements" value="100" />
+  <param name="/statistics_window_min_elements" value="10" />
+  <param name="/statistics_window_max_size" value="64.0" /> <!-- in seconds -->
+  <param name="/statistics_window_min_size" value="4.0" /> <!-- in seconds -->
+
+<group ns="UAV1">
+  <!-- send robot urdf to param server -->
+  <param name="tf_prefix" value="UAV1_tf" />
+  <param name="robot_description" command="cat '$(find uav_simulator)/urdf/quadcopter.urdf'" /> 
+  <node pkg="topic_tools" type="throttle" name="gt_pose_throttle1" args="messages CERLAB/quadcopter/pose_raw 30 CERLAB/quadcopter/pose"/>
+  <node pkg="topic_tools" type="throttle" name="gt_vel_throttle1" args="messages CERLAB/quadcopter/vel_raw 30 CERLAB/quadcopter/vel"/>
+  <node pkg="topic_tools" type="throttle" name="gt_acc_throttle1" args="messages CERLAB/quadcopter/acc_raw 30 CERLAB/quadcopter/acc"/>
+  <node pkg="topic_tools" type="throttle" name="gt_odom_throttle1" args="messages CERLAB/quadcopter/odom_raw 30 CERLAB/quadcopter/odom"/>
+
+  <node name="spawn_uav" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model UAV1 -x 1.64 -y -0.32 -z 0.1 -Y 1.57 " />
+  <!-- Joint & link transformations-->
+   <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher1"> 
+   <param name="publish_tf" value="true"/>
+   </node>
+
+   <include file="$(find soca_octomap)/launch/velodyne_tf_uav1.launch" /> 
+ 
+   <!-- baselink to cameralink
+   <include file="$(find uav_simulator)/launch/setupTF1.launch" >
+    <arg name="pose_topic" value="/UAV1/CERLAB/quadcopter/pose" /> 
+  </include> 
+  -->
+  
+ </group>
+
+ 
+ <group ns="UAV2">
+  <param name="tf_prefix" value="UAV2_tf" />
+  <param name="robot_description" command="cat '$(find uav_simulator)/urdf/quadcopter.urdf'" /> 
+  <node pkg="topic_tools" type="throttle" name="gt_pose_throttle2" args="messages CERLAB/quadcopter/pose_raw 30 CERLAB/quadcopter/pose"/>
+  <node pkg="topic_tools" type="throttle" name="gt_vel_throttle2" args="messages CERLAB/quadcopter/vel_raw 30 CERLAB/quadcopter/vel"/>
+  <node pkg="topic_tools" type="throttle" name="gt_acc_throttle2" args="messages CERLAB/quadcopter/acc_raw 30 CERLAB/quadcopter/acc"/>
+  <node pkg="topic_tools" type="throttle" name="gt_odom_throttle2" args="messages CERLAB/quadcopter/odom_raw 30 CERLAB/quadcopter/odom"/>
+  <node name="spawn_uav" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model UAV2 -x 1.64 -y 0.467 -z 0.1 -Y 1.57 " />
+  <!-- Joint & link transformations -->
+   <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher2"> 
+   <param name="publish_tf" value="true"/>
+   </node>
+
+   <include file="$(find soca_octomap)/launch/velodyne_tf_uav2.launch" /> 
+   
+   <!-- baselink to cameralink
+  <include file="$(find uav_simulator)/launch/setupTF2.launch" >
+    <arg name="pose_topic" value="CERLAB/quadcopter/pose" />
+  </include> 
+  -->
+  
+ </group>
+ 
+ <!-- broadcast the world frame for both robots. No params for now  TODO -->
+ <node name="world_tf_broadcast" pkg="world_tf" type="world_frame_tf.py" respawn="false" output="screen"/>
+
+
+  <!-- Spawn world -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(env HOME)/ROS/UVC/OneTreeTwoRows.world"/>
+    <arg name="paused" default="false"/>
+    <arg name="use_sim_time" default="true"/>
+    <arg name="gui" default="true"/>
+    <arg name="headless" default="false"/>
+    <arg name="debug" default="false"/>
+    <arg name="verbose" default="true"/>
+  </include>
+  
+
+</launch>
