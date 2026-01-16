@@ -1,0 +1,39 @@
+# Blender 5.0.1 MTL File: 'Untitled.blend'
+# www.blender.org
+
+newmtl bark
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Bark001_diffuse.jpg
+map_Ns Bark001_roughness.jpg
+map_Bump -bm 1.000000 Bark001_normal.jpg
+
+newmtl leaf
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.142022 0.366659 0.088384
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+map_Kd Leaf001_diffuse.jpg
+map_Ns Leaf001_roughness.jpg
+map_Bump -bm 1.000000 Leaf001_normal.jpg
+
+newmtl blossom
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.0 1.0 1.0
+Ks 0.800000 0.800000 0.800000
+Ke 0.100000 0.100000 0.100000
+Ni 1.000000
+d 1.000000
+illum 2
+map_Kd Blossom001_diffuse.jpg
+map_Ns Blossom001_roughness.jpg
+map_Bump -bm 1.000000 Blossom001_normal.jpg

@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="appletree">
+    <pose>0 0 0.0 1.57 0 0</pose>
+    <link name="link">
+       <collision name="coll">
+         <geometry>
+            <mesh>
+              <uri>model://appletree_1/ctree.obj</uri>
+              <scale>0.2 0.2 0.2</scale> <!-- Adjust scale if needed -->
+           </mesh>
+         </geometry>
+        </collision>
+        <visual name='vus'>
+          <geometry>
+            <mesh>
+              <uri>model://appletree_1/ctree.obj</uri>
+              <scale>0.2 0.2 0.2</scale> <!-- Adjust scale if needed -->
+           </mesh>
+         </geometry>
+         <!-- The MTL file referenced by the OBJ will define colors -->
+        </visual>
+    </link>
+  </model>
+</sdf>
+
+

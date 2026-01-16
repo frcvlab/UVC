@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="appletree">
+    <pose>0 0 0.0 0 0 0</pose>
+    <link name="link">
+       <collision name="coll">
+          <geometry>
+            <box>
+            <size>0.5 0.4 0.3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="vus">
+        <pose>0 0 0.0 0 0 0</pose>
+         <geometry>
+            <mesh> 
+              <uri>model://appletrees/meshes/tree.stl</uri>
+              <scale>0.5 0.5 0.50</scale>
+             </mesh>
+          </geometry>
+            <material>
+    <ambient>0.0 1.0 1.0 1.0</ambient> <!-- Blue -->
+    <diffuse>0.0 1.0 1.0 1.0</diffuse> <!-- Blue -->
+    <specular>0.0 0.0 0.0 0.0</specular> <!-- No specular highlight -->
+    <emissive>0.0 0.0 0.0 0.0</emissive> <!-- No glow -->
+  </material>
+        </visual>
+    </link>
+  </model>
+</sdf>
+
+
